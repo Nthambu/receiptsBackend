@@ -1,16 +1,18 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UsersController } from './users.controller';
+import { Users } from './entities/users.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { User } from './entities/user.entity';
-/*forFeature() Method define which repository are registered in the current scope
-with that in place,we can inject UserRepository  into the UserService using the @injectRepository decorator
-TypeORM supports the repository design pattern, so each entity has its own repository. 
-These repositories can be obtained from the database data source.*/
+import { AuthModule } from 'src/auth/auth.module';
+
 @Module({
-  // this Module asks for User Repository using forFeature method
-  imports:[TypeOrmModule.forFeature([User])],
+  imports: [
+    TypeOrmModule.forFeature([Users]),
+    // Import AuthModule (which exports AuthService and configured PassportModule)
+    forwardRef(() => AuthModule),
+  ],
   controllers: [UsersController],
   providers: [UsersService],
+  exports: [UsersService],
 })
 export class UsersModule {}

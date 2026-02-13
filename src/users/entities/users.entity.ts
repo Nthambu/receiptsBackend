@@ -1,7 +1,7 @@
 import { Column, Entity } from "typeorm";
 import { PrimaryGeneratedColumn } from "typeorm";
 @Entity('register')
-export class Auth {
+export class Users {
     @PrimaryGeneratedColumn()
     id:number;
 @Column()

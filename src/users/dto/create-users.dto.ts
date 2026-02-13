@@ -1,4 +1,4 @@
-export class CreateAuthDto {
+export class CreateUsersDto {
     email:string;
     username:string;
     password:string;

@@ -1,14 +1,26 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { PassportModule } from '@nestjs/passport';
+import { JwtModule } from '@nestjs/jwt';
+import { UsersModule } from 'src/users/users.module';
 import { AuthController } from './auth.controller';
-import { Auth } from './entities/auth.entity';
-import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
-  imports:[
-     TypeOrmModule.forFeature([Auth])
+  imports: [
+    // Configure Passport with a default strategy for AuthGuard()
+    PassportModule.register({ defaultStrategy: 'jwt' }),
+    JwtModule.register({
+      secretOrPrivateKey: 'secretKey',
+      signOptions: {
+        expiresIn: 3600,
+      },
+    }),
+    // Use forwardRef to avoid circular dependency with UsersModule
+    forwardRef(() => UsersModule),
   ],
-  controllers: [AuthController],
   providers: [AuthService],
+  controllers: [AuthController],
+  // Export AuthService (and PassportModule) so other modules (e.g. UsersModule) can use them
+  exports: [AuthService, PassportModule],
 })
 export class AuthModule {}

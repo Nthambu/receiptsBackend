@@ -1,34 +1,17 @@
-import { User } from './../users/entities/user.entity';
 import { Injectable } from '@nestjs/common';
-import { CreateAuthDto } from './dto/create-auth.dto';
-import { UpdateAuthDto } from './dto/update-auth.dto';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Auth } from './entities/auth.entity';
-import { Repository } from 'typeorm';
+import { JwtService } from '@nestjs/jwt';
+import { UsersService } from 'src/users/users.service';
 
 @Injectable()
 export class AuthService {
-  constructor(
-    @InjectRepository(Auth)
-    private authRepository:Repository<Auth>){}
-  
-  create(payload: CreateAuthDto) {
-    return this.authRepository.save(payload);
-  }
-
-  findAll() {
-    return this.authRepository.find();
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} auth`;
-  }
-
-  update(id: number, updateAuthDto: UpdateAuthDto) {
-    return `This action updates a #${id} auth`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} auth`;
-  }
+    constructor(private jwtService:JwtService,private userService:UsersService){}
+    async generateToken(user:any){
+const payload = {
+      sub: user.id,
+      email: user.email,
+    };
+    return {
+      token: this.jwtService.sign(payload),
+    };
+    }
 }

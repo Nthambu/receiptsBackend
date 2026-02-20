@@ -4,6 +4,7 @@ import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { UsersModule } from 'src/users/users.module';
 import { AuthController } from './auth.controller';
+import { JwtStrategy } from 'src/jwt.strategy';
 
 @Module({
   imports: [
@@ -18,9 +19,9 @@ import { AuthController } from './auth.controller';
     // Use forwardRef to avoid circular dependency with UsersModule
     forwardRef(() => UsersModule),
   ],
-  providers: [AuthService],
+  providers: [AuthService, JwtStrategy],
   controllers: [AuthController],
   // Export AuthService (and PassportModule) so other modules (e.g. UsersModule) can use them
   exports: [AuthService, PassportModule],
 })
-export class AuthModule {}
+export class AuthModule { }

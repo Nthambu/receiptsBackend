@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Header, UseGuards } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { CreateUsersDto } from './dto/create-users.dto';
+import { CreateUsersDto, LoginDTO } from './dto/create-users.dto';
 import { UpdateUsersDto } from './dto/update-users.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { AuthService } from 'src/auth/auth.service';
@@ -10,17 +10,6 @@ import { AuthService } from 'src/auth/auth.service';
 export class UsersController {
   constructor(private readonly usersService: UsersService,private authService:AuthService) {}
 
-  @Post('register')
-  async create(@Body() body: CreateUsersDto) {
-   const user= await this.usersService.create(body);
-    const token = await this.authService.generateToken(user);
-  return {
-    msg:'registration was successful',
-     user,
-     ...token,
-  }
-}
-
   @Get()
   @UseGuards(AuthGuard())
   findAll() {
@@ -29,8 +18,8 @@ export class UsersController {
 
   @Get(':id')
   @UseGuards(AuthGuard('jwt'))
-  findOne(@Param('id') id: string) {
-    return this.usersService.findOne(+id);
+  findOne(@Param('id') id:number) {
+    return this.usersService.findUser(id);
   }
 
   @Patch(':id')
